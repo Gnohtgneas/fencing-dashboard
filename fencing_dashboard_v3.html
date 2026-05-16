@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fencing Dashboard — Asian Games Nagoya 2026</title>
+<style>
+:root{--bg:#fff;--bg2:#f6f5f2;--bg3:#eeede8;--text:#1a1a18;--text2:#5f5e5a;--text3:#888780;--border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.2);--r:8px;--rl:12px}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;--text:#e8e6df;--text2:#a8a69f;--text3:#6e6d68;--border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg3);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+.topbar{background:var(--bg);border-bottom:0.5px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:15px;font-weight:500}
+.topbar-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.countdown{font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;background:#FCEBEB;color:#791F1F;white-space:nowrap}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:500px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r);padding:11px 14px}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:3px}
+.metric-val{font-size:20px;font-weight:500}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:16px;margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:11px;color:var(--text2)}
+.ldot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.chart-wrap{position:relative;width:100%;height:190px}
+.hint{font-size:11px;color:var(--text3);text-align:center;margin-top:5px}
+.wk-title{font-size:15px;font-weight:500}
+.wk-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.wk-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.badge{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.comp-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 10px;border-radius:6px;background:#FCEBEB;color:#791F1F}
+.sep{height:0.5px;background:var(--border);margin:12px 0}
+.day-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.day-tab{padding:5px 11px;font-size:12px;border-radius:6px;cursor:pointer;border:0.5px solid var(--border);background:var(--bg2);color:var(--text2);font-family:inherit;transition:all .1s}
+.day-tab:hover{background:var(--bg3);color:var(--text)}
+.day-tab.on{font-weight:500;color:var(--text);background:var(--bg3);border-color:var(--border2)}
+.day-theme{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:10px}
+.scard{border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:7px}
+.stitle{font-size:13px;font-weight:500;margin-bottom:3px}
+.sbody{font-size:12px;color:var(--text2);line-height:1.65}
+.tip{font-size:11px;margin-top:5px;padding:5px 8px;border-radius:5px;background:var(--bg2);color:var(--text2)}
+.gbox{border:0.5px solid #AFA9EC;border-radius:6px;padding:7px 9px;margin-top:5px;font-size:11px;color:var(--text2);line-height:1.6;background:rgba(127,119,221,0.06)}
+.ghd{font-size:10px;font-weight:500;color:#3C3489;margin-bottom:3px}
+.gchip{display:inline-block;font-size:10px;font-weight:500;padding:1px 6px;border-radius:8px;background:#EEEDFE;color:#3C3489}
+.guide-btn{width:100%;text-align:left;padding:12px 16px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;color:var(--text);display:flex;align-items:center;justify-content:space-between;margin-bottom:0}
+.guide-panel{background:var(--bg);border:0.5px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);padding:0;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease}
+.guide-panel.open{max-height:2000px;padding:16px}
+.guide-panel h3{font-size:13px;font-weight:500;color:var(--text);margin:14px 0 5px}
+.guide-panel h3:first-child{margin-top:0}
+code{background:var(--bg2);padding:2px 5px;border-radius:4px;font-family:monospace;font-size:11px}
+pre{background:var(--bg2);border:0.5px solid var(--border);border-radius:6px;padding:10px 12px;font-size:11px;font-family:monospace;line-height:1.7;overflow-x:auto;white-space:pre;margin:6px 0 10px}
+.footer{text-align:center;font-size:11px;color:var(--text3);padding:16px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Fencing Training Dashboard </div>
+    <div class="topbar-sub">Asian Games Catch up 2026 &middot; Nun &middot; by Gnoht</div>
+  </div>
+  <div class="countdown" id="cd">กำลังโหลด...</div>
+</div>
+<div class="wrap">
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">เหลือถึง AG</div><div class="metric-val" id="m0">-</div></div>
+    <div class="metric"><div class="metric-label">เฟสปัจจุบัน</div><div class="metric-val" id="m1">-</div></div>
+    <div class="metric"><div class="metric-label">สัปดาห์</div><div class="metric-val" id="m2">-</div></div>
+    <div class="metric"><div class="metric-label">โหลด</div><div class="metric-val" id="m3">-</div></div>
+  </div>
+  <div class="card">
+    <div class="legend">
+      <span style="display:flex;align-items:center;gap:4px"><span class="ldot" style="background:#1D9E75"></span>เฟส 1 Rebuild (W1-6)</span>
+      <span style="display:flex;align-items:center;gap:4px"><span class="ldot" style="background:#7F77DD"></span>เฟส 2 Build &amp; Sharpen (W7-13)</span>
+      <span style="display:flex;align-items:center;gap:4px"><span class="ldot" style="background:#BA7517"></span>เฟส 3 Peak &amp; Taper (W14-18)</span>
+      <span style="display:flex;align-items:center;gap:4px"><span class="ldot" style="background:#E24B4A"></span>แข่งขัน</span>
+    </div>
+    <div class="chart-wrap"><canvas id="mainChart" role="img" aria-label="โหลดการฝึกซ้อม 18 สัปดาห์"></canvas></div>
+    <div class="hint">คลิกแท่งเพื่อดูรายละเอียดสัปดาห์</div>
+  </div>
+  <div class="card" id="detail">
+    <div id="wk-header" style="margin-bottom:12px"></div>
+    <div class="sep"></div>
+    <div class="day-tabs" id="day-tabs"></div>
+    <div id="day-theme" class="day-theme"></div>
+    <div id="day-content"></div>
+  </div>
+  <button class="guide-btn" onclick="toggleGuide()">
+    <span>&#9998; วิธีแก้ไข Dashboard นี้ด้วยตัวเอง</span>
+    <span id="ga">&#9660;</span>
+  </button>
+  <div class="guide-panel" id="gp">
+    <h3>&#128269; หาจุดแก้ไขข้อมูล</h3>
+    เปิดไฟล์ด้วย Notepad / VS Code / TextEdit แล้วกด <code>Ctrl+F</code> หรือ <code>Cmd+F</code><br>
+    ค้นหาคำว่า <code>=== WEEK DATA ===</code> จะเจอส่วน data ทั้งหมด
+
+    <h3>&#9997; Step-by-step: แก้ข้อมูลสัปดาห์</h3>
+    ค้นหา <code>w:5</code> เพื่อแก้สัปดาห์ที่ 5 แก้ค่าต่างๆ ได้เลย:
+    <pre>{
+  w: 5,               // หมายเลขสัปดาห์ (อย่าเปลี่ยน)
+  ph: 1,              // เฟส: 1=Rebuild  2=Build  3=Taper
+  load: 68,           // โหลด % แสดงบนกราฟ
+  lbl: '13-19 มิ.ย.', // วันที่แสดงบน dashboard
+  focus: 'ชื่อโฟกัส', // แสดงใต้หัวสัปดาห์
+  venue: 'สถานที่',   // สนาม
+  comp: null,         // มีแข่ง: 'ชื่อรายการ'  ไม่มี: null
+  days: [...]         // ข้อมูลแต่ละวัน
+}</pre>
+
+    <h3>&#128197; Step-by-step: แก้ session ในแต่ละวัน</h3>
+    <pre>day('จ', 'theme วันนี้', [
+  s('ชื่อ Session 1', 'รายละเอียด'),
+  s('Session 2',      'รายละเอียด', 'tip โค้ช'),
+  s('Session 3',      'รายละเอียด', 'tip', 'Gnoht Phase', 'Gnoht body'),
+])</pre>
+    <b>Parameter ของ s():</b><br>
+    1 = ชื่อ session (บังคับ)<br>
+    2 = รายละเอียด (บังคับ) &mdash; ขึ้นบรรทัดใหม่ใช้ <code>\n</code><br>
+    3 = tip โค้ช (ใส่ <code>null</code> ถ้าไม่มี)<br>
+    4 = ชื่อ Gnoht Phase (ใส่ <code>null</code> ถ้าไม่มี)<br>
+    5 = เนื้อหา Gnoht (ใส่เมื่อมี parameter 4)
+
+    <h3>&#127937; เปลี่ยนสีแท่งเป็นสีแดง (มีรายการแข่ง)</h3>
+    เปลี่ยน <code>comp: null</code> เป็น <code>comp: 'ชื่อรายการแข่งขัน'</code>
+
+    <h3>&#128683; ข้อควรระวัง</h3>
+    - ทุก session ต้องคั่นด้วย <code>,</code> (comma) ยกเว้นอันสุดท้าย<br>
+    - หลังแก้: บันทึกไฟล์ &rarr; refresh เบราว์เซอร์ (F5 หรือ Cmd+R)<br>
+    - ถ้าหน้าว่างหลัง refresh: กด F12 &rarr; Console &rarr; ดู error แดง &rarr; แก้บรรทัดนั้น<br>
+    - อักษรพิเศษใน text เช่น <code>'</code> ต้องเขียนเป็น <code>\'</code>
+
+    <h3>&#128170; ทดสอบว่าแก้ถูก</h3>
+    Chrome: F12 &rarr; Console &mdash; ถ้าไม่มี error แดง = โค้ดถูกต้อง<br>
+    ถ้ามี error จะเห็นบรรทัดที่ผิด เช่น <code>SyntaxError: line 312</code>
+
+    <h3>&#128196; Cheat Sheet สรุป</h3>
+    <pre>แก้โหลด:    load: 68  &rarr;  load: 75
+แก้วันที่:   lbl: '13-19 มิ.ย.'  &rarr;  lbl: '20-26 มิ.ย.'
+เพิ่มแข่ง:  comp: null  &rarr;  comp: 'ชื่อรายการ'
+เพิ่ม session:  เพิ่ม s(...) ก่อน ]) ปิด day
+ลบ session:     ลบบรรทัด s(...), ออกทั้งบรรทัด</pre>
+  </div>
+</div>
+<div class="footer">Fencing Training Dashboard &middot; Asian Games Catch up 2026 &middot;  by Pattawikorn Saengthong</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* === WEEK DATA === แก้ไขข้อมูลได้ที่นี่ทั้งหมด */
+var P={t:'#1D9E75',p:'#7F77DD',a:'#BA7517',r:'#E24B4A'};
+var PC={1:P.t,2:P.p,3:P.a};
+function s(t,b,tip,gp,gb){return{t:t,b:b,tip:tip||null,g:gp?{p:gp,b:gb}:null};}
+function day(d,theme,ss){return{d:d,theme:theme,sessions:ss};}
+var W=[
+{w:1,ph:1,load:45,lbl:'16-22 พ.ค.',focus:'ประเมินฐาน + Footwork reset',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Lunge mechanics + Video analysis',[
+  s('Warm-up 20 นาที','Dynamic footwork — skipping 5 นาที, lateral shuffle, lunge walk','เช็ค guard position ทุก movement'),
+  s('Block A 35 นาที — Shadow lunge 3 ระดับ','Short / Medium / Full × 4 sets × 10 ครั้ง','ถ่าย video ด้านข้าง ตรวจ back knee alignment'),
+  s('Block B 30 นาที — Video analysis','ดู video ร่วมกัน โค้ชชี้จุดเดียว ไม่ overwhelm'),
+ ]),
+ day('อ','Blade work พื้นฐาน',[
+  s('Block A 40 นาที — Parry chains','Parry 4→riposte, P6→disengage, P4-6→riposte × 15/pattern','ความเร็ว riposte สำคัญกว่า power'),
+  s('Block B 25 นาที — Bouting เบา','5 touch × 3 bout สังเกต pattern ไม่ interrupt'),
+ ]),
+ day('พ','Footwork + Distance control',[
+  s('Block A 35 นาที — Distance control','Maintain D1 ระหว่าง advance/retreat','ห้ามดูเท้า ดู shoulder line','Phase 1 Timeless — D1 body sense','D1 = Operation Distance\nDrift D2 = ออก Phase 1 เข้า Phase 3'),
+  s('Block B 30 นาที — Feint drill','Feint disengage/direct/double × 5 ครั้ง × 3 pattern','ถ้าโค้ชไม่ขยับ = feint ไม่น่าเชื่อ'),
+ ]),
+ day('พฤ','Bouting + Pattern observation',[
+  s('Full warm-up ritual','ทำเหมือนวันแข่งจริง — สร้าง pre-session routine'),
+  s('Block A 50 นาที — Bouting สังเกต','15 touch × 3 bout บันทึก video โค้ชไม่ interrupt'),
+  s('Debrief 25 นาที','โค้ชถาม นักกีฬาพูดก่อน 60:40'),
+ ]),
+ day('ศ','Physical conditioning',[
+  s('Circuit 35 นาที','Ladder, Box jump×10, Broad jump+guard, Shuttle 5m×10\n4 station × 3 round','ทุก station ลงท้ายด้วย snap to en garde'),
+  s('Core 30 นาที','Plank 3×45วิ, Side plank 3×30วิ, Glute bridge, Single-leg RDL, Copenhagen 3×20วิ','Copenhagen plank ป้องกัน groin injury จาก lunge'),
+ ]),
+ day('ส','Open bouting + Weekly review',[
+  s('Open bouting 60 นาที','5 touch × 5-6 bout'),
+  s('Weekly review 20 นาที','สรุป W1 + ตั้งเป้า 2-3 ข้อสำหรับ W2','เป้าที่นักกีฬาตั้งเองมีพลังกว่าโค้ชสั่ง'),
+ ]),
+]},
+{w:2,ph:1,load:52,lbl:'23-29 พ.ค.',focus:'Footwork + Blade fundamentals',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Lunge + recovery step',[s('Shadow drill + recovery','Lunge → recovery → guard × 20\nRecovery เร็วพอๆ กับ lunge')]),
+ day('อ','Parry-Riposte chains',[s('Blade work drill','P4, 6, 4-6 chains × 15/pattern')]),
+ day('พ','Compound footwork',[s('Advance-retreat sequences','Advance×2→lunge / Retreat×2→counter')]),
+ day('พฤ','Bouting + video',[s('15 touch × 3 bout','บันทึก video ทุก bout')]),
+ day('ศ','Core + agility',[s('Physical session','Circuit W1 เพิ่ม set')]),
+ day('ส','Partner sparring',[s('Sparring หลาย partner','สร้าง vocabulary การเคลื่อนที่ร่วมกัน')]),
+]},
+{w:3,ph:1,load:58,lbl:'30 พ.ค. - 5 มิ.ย.',focus:'Distance control + Timing',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Lunge mechanics + Distance drill',[
+  s('Block A — Shadow lunge 3 ระดับ','Medium = D1 Timeless, Full+closer = <D1 NTA','ถ่าย video','Phase 1+2 D-label','Medium = D1 Timeless Atk.\nFull closer = <D1 Ex-in-one NTA'),
+  s('Block B — Distance control','Maintain D1 โค้ชบอก label real-time','ห้ามดูเท้า ดู shoulder','Phase 1 Timeless core','D1 = Operation Distance\nDrift D2 = เข้า Phase 3 โดยไม่รู้ตัว'),
+  s('Block C — Feint + advance-lunge','Feint disengage/direct/double × 5×3 round','Feint ต้องหลอกได้จริง','Phase 1 NTA prep','NTA = ทำให้ defender เห็น D1 แต่จริงๆ <D1'),
+ ]),
+ day('อ','Tempo attack + Counter-attack',[
+  s('Block A — Tempo attack','โค้ช advance/blade move นักกีฬาจับ tempo attack','ออกช้า=ชน ออกเร็ว=ไม่ถึง','Phase 1 Period framework','P1: arm extend\nP2: knee lift → begin retreat\nP3: Blindspot → parry\nP4: foot land → thrust'),
+  s('Block B — Counter-attack','Stop-hit / stop-hit+slip / parry-riposte เปรียบเทียบ','Stop-hit ต้องออกก่อน attack ถึง','Phase 1 Def. 4 Periods','Timeless ต้องครบ 4 Period\nหยุด P2-3 = ไม่สมบูรณ์'),
+  s('Block C — Phase ID game','Bouting 5 touch × 4-5 bout หลัง touch บอก Phase+Period'),
+ ]),
+ day('พ','Tactical scenario drill',[
+  s('Block A — 4 Scenarios','1.Passive→Phase 1 Atk\n2.Aggressive→Phase 1 Def\n3.Fleche→Phase 2 Hack\n4.นำ 1 แต้ม 1 นาที','Scenario 4: อ่าน Phase เอง','Phase 1-3 decision','อ่าน Phase จากระยะ เลือก action ให้ถูก role'),
+  s('Block B — Point control + D1 calibration','Static point control + footwork + lunge accuracy 20 ครั้ง','ช้าก่อน เร็วทีหลัง','Phase 1 Period 1','Point control = Period 1 (FIE t.83: arm extends before lunge)'),
+ ]),
+ day('พฤ','Bouting + Video Phase analysis',[
+  s('Bouting 15 touch × 3 bout','B1 aggressive / B2 defensive / B3 natural — บันทึก video','โค้ชไม่ interrupt','Phase 1+2 live data','นับ Phase 1 กี่ครั้ง / drift D2 กี่ครั้ง'),
+  s('Video review 30 นาที','"นาทีนี้ Phase อะไร?" "Period ไหนที่พลาด?"','นักกีฬาพูด 60 โค้ช 40'),
+ ]),
+ day('ศ','Physical conditioning',[
+  s('Speed circuit + Core','4 station × 3 round + Core เต็ม',null,'Phase 4 Jousting — JouAtt','Shuttle run = auditory trigger burst speed training'),
+ ]),
+ day('ส','Themed bouting — Phase-conscious',[
+  s('Themed bouting 60 นาที','กฎ: ก่อน attack ต้องรู้ Phase','themed bouting สร้าง habit เร็วกว่าการบอก','Phase 1-3 integration','วัด: identity action % / Phase ID ถูก % / Timeless 4P ครบ'),
+  s('Weekly review + Identity draft','Phase ที่ชอบมากที่สุด = จุดเริ่ม tactical identity W4'),
+ ]),
+]},
+{w:4,ph:1,load:63,lbl:'6-12 มิ.ย.',focus:'กำหนด Tactical Identity',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Tactical Identity Session',[
+  s('Warm-up + Phase 1 shadow','Shadow Atk. และ Def. คนละ 5 นาที ก่อนตัดสินใจ'),
+  s('Block A — ตัดสินใจ identity','A: NTA Attacker (Phase 1 Atk.)\nB: Timeless Defender (Phase 1 Def.)\nC: Interceptor Controller (Phase 3)\nD: Jousting Sprinter (Phase 4)','Identity ที่ดีคือที่ทำได้จริงและ confident','Gnoht identity mapping','A: Phase 1 Atk (NTA)\nB: Phase 1 Def (Timeless 4P)\nC: Phase 3 (Assist)\nD: Phase 4 (trigger speed)'),
+  s('Block B — Identity drill 70/30','Primary 70% / Secondary 30%','วันแรกอาจไม่ smooth — ปกติ'),
+  s('Cool-down — เขียน Identity Card','Primary / Secondary / Action ที่ต้องแม่น / สิ่งที่หลีกเลี่ยง','ติดไว้ใน training log'),
+ ]),
+ day('อ','1st Intention Attack — NTA mechanics',[
+  s('Block A — NTA drill','Standard/Advance-lunge/NTA approach/Feint+attack × 10/type','Defender ถอยทุกครั้ง = NTA ทำงาน','Phase 1 Atk — NTA','step เล็กลง body ดู "ห่าง" แต่ front foot ใกล้กว่า\nFIE t.83: arm extends before lunge'),
+  s('Block B — Parry-Riposte chains','P4→direct / P6→disengage / P4-6→riposte × 15','Riposte ออกทันทีหลัง parry','Phase 1 Def — P3→P4','Parry = P3 (Blindspot)\nRiposte = P4 — ก่อน attacker วางเท้า'),
+  s('Block C — Bouting เบา ทดสอบ 1st intention','5 touch × 3 bout','ต้องการข้อมูล ไม่ต้องการชนะ'),
+ ]),
+ day('พ','Timeless Defense — 4 Period deep drill',[
+  s('Block A — 4 Period แยกส่วนแล้วรวม','R1: P1×20 / R2: P1+2 / R3: P1+2+3 / R4: ครบ 4P เป้า 15/20','ถ้า R4 ไม่ smooth ทำซ้ำก่อนข้าม','Phase 1 Timeless Def — 4 Periods','Error พบบ่อย:\nP1: retreat ช้า → P2 ระยะปิด\nP2: หยุดรอ → เสีย Timestop\nP3: parry หลัง attacker วางเท้า\nP4: hesitate หลัง parry'),
+  s('Block B — Hack consolidation','Hack ตรง / Hack+retreat / Hack+parry ถ้าพลาด','Hack แล้วต้อง action ต่อทันที','Phase 2 Ex-in-one — Hack 0.3s','FIE t.8: 1 fencing time = 0.3s\nหลัง Hack attacker มี 0.3s counter\nต้อง parry หรือ retreat ทันที'),
+ ]),
+ day('พฤ','Bouting — Identity stress test',[
+  s('Full warm-up ritual','เหมือนวันแข่งจริงทุกครั้ง'),
+  s('Bouting 15 touch × 3','B1: Primary 100% / B2: adverse / B3: natural — video','แพ้แต่ทำตาม identity ครบ = สำเร็จ','Phase 1-3 identity test','วัด identity action % ต่อ bout'),
+  s('Video — Identity tracking','นับ identity action / touch ที่หลุด / เหตุที่หลุด','แค่นับ ไม่ตัดสิน'),
+ ]),
+ day('ศ','Physical + Phase 3 Interceptor intro',[
+  s('Speed circuit พัก 45วิ','4 station × 3 round'),
+  s('Assist step intro','Shadow Assist: front foot advance→pause→withdraw × 20\nFull Assist × 20 / กลับก่อนนับ 3 × 15','Assist ช้า = attacker มีเวลา attack ระหว่าง withdrawal','Phase 3 Interceptor — Assist mechanics','Assist ที่ดี: Clean + Purposeful + Fast withdrawal\nสัปดาห์นี้ = mechanics เท่านั้น ยังไม่ใส่ partner'),
+  s('Core set','Plank 3×50วิ / Copenhagen 3×25วิ / Single-leg RDL 3×12'),
+ ]),
+ day('ส','Evaluation bouting + เฟส 1 ครึ่งแรก',[
+  s('Evaluation bouting 65 นาที','5-10 touch × 5 bout\nวัด: Identity action % / Phase ID % / Timeless 4P / Panic moments',null,'Phase 1-4 checkpoint','เกณฑ์ขั้นต่ำ W4:\n- Identity action 50%+\n- Phase ID ถูก 60%+\n- Timeless 4P 10/15+\n- Panic ลดลงจาก W3'),
+  s('เฟส 1 ครึ่งแรก review','ตรวจ: D1 body sense / Identity ชัด / Gnoht language / Ritual / Mental log','W5-6 = consolidate ไม่มี concept ใหม่ใหญ่'),
+ ]),
+]},
+{w:5,ph:1,load:68,lbl:'13-19 มิ.ย.',focus:'Consolidate Identity + เพิ่มโหลด',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Identity drill เต็ม + เพิ่ม intensity',[
+  s('Warm-up ritual 20 นาที','ทำ pre-match ritual ครบขั้นตอน — เน้น consistency'),
+  s('Block A 45 นาที — Identity drill Primary 70%','Timeless Def: 4P sequence × 25 ครั้ง (เพิ่มจาก 20)\nNTA Atk: NTA approach + lunge × 25 ครั้ง\nInterceptor: Assist + response × 25 ครั้ง\nJousting: trigger drill speed สูงสุด','เพิ่ม intensity ไม่ใช่แค่ปริมาณ','Phase ตาม identity ที่เลือก','เป้า W5: identity smooth โดยไม่ต้องคิด\nถ้ายังต้องคิด = ยังต้อง drill เพิ่ม'),
+  s('Block B 30 นาที — Secondary identity drill 30%','ฝึก secondary ให้เชื่อมต่อกับ primary ได้ในสถานการณ์จริง','Secondary ต้องเป็นแผน B ที่เชื่อถือได้'),
+  s('Cool-down 15 นาที','Stretch + ทบทวน Identity Card'),
+ ]),
+ day('อ','Bouting + Pattern targeting',[
+  s('Warm-up + Pattern focus 20 นาที','เลือก 1 pattern ที่อยากทดสอบก่อน bouting'),
+  s('Block A 50 นาที — Bouting 10 touch × 4 bout','โจทย์: identity action 60%+ ต่อ bout\nบันทึก video อย่างน้อย 2 bout','โค้ชนับ identity action real-time','Phase 1-3 identity consolidation','W5 เป้า: identity 60%+\nW6 เป้า: identity 65%+\nเฟส 2 เป้า: identity 70%+'),
+  s('Block B 25 นาที — Video + Pattern log','ดู video 2 bout: กี่ touch ที่มาจาก identity action?','นักกีฬาพูดก่อนเสมอ'),
+ ]),
+ day('พ','Footwork + Blade combo — ซับซ้อนขึ้น',[
+  s('Block A 35 นาที — Footwork-blade linked','Advance + arm extend (P1) → lunge + point (P4) × 20\nRetreat + parry (P3) → riposte (P4) × 20\nไม่แยก footwork และ blade อีกต่อไป','ถ้ายังแยก footwork กับ blade = ยังไม่ integrated','Phase 1 full sequence','Footwork + blade linked = Phase ที่สมบูรณ์'),
+  s('Block B 30 นาที — Pressure drill','โค้ชเพิ่ม verbal pressure ระหว่าง drill\nนักกีฬาต้อง maintain form ภายใต้ความกดดัน','ถ้า form พัง = ยังไม่ internalized พอ'),
+  s('Block C 20 นาที — Assist กับ partner ครั้งแรก','ใช้ Assist step กับ partner จริงๆ เป็นครั้งแรก','ช้าก่อน quality สำคัญกว่า speed','Phase 3 Interceptor — Assist + partner','Assist ครั้งแรกกับ partner จะ awkward — ปกติ\nโฟกัส withdrawal speed กลับ D2'),
+ ]),
+ day('พฤ','Bouting intense + Gnoht debrief',[
+  s('Full warm-up ritual'),
+  s('Block A 55 นาที — 15 touch × 4 bout','B1: primary 100% / B2: Phase 3 ถ้ามีโอกาส\nB3: free / B4: secondary identity','โหลดสูงขึ้น ดู energy level หลัง bout 4','Phase 1-3 intensity test','บันทึก: bout 4 energy ยังดีไหม?\nถ้าไม่ = physical conditioning ต้องพัฒนา'),
+  s('Debrief 20 นาที','bout ไหนที่ identity ทำงานดีที่สุด? ทำไม?'),
+ ]),
+ day('ศ','Physical peak เฟส 1 + Reaction upgrade',[
+  s('Circuit 40 นาที — 5 station × 3 round พัก 45วิ','S1: Ladder / S2: Box jump×12 / S3: Broad jump+guard\nS4: Shuttle 5m×12 / S5: Split jump×10','Split jump = simulate lunge landing + recovery','Phase 4 Jousting — bilateral speed','Split jump ฝึก bilateral explosive power = ต้นกำเนิด JouAtt speed'),
+  s('Core 25 นาที','Plank 3×55วิ / Side plank 3×35วิ / Copenhagen 3×25วิ'),
+  s('Reaction upgrade 20 นาที','เพิ่ม visual signal: โค้ชชูมือซ้าย/ขวา = parry ทิศทางนั้น\nผสม auditory + visual signal สลับกัน','ฝึก multi-modal reaction ที่ใช้จริงในการแข่ง'),
+ ]),
+ day('ส','Scrimmage-style — Identity under fatigue',[
+  s('Pre-match ritual'),
+  s('Block A 75 นาที — Scrimmage continuous','เปลี่ยน partner ทุก 15 นาที\nโจทย์: identity action 60%+ ตลอด ไม่ใช่แค่ตอนแรก','Identity under fatigue = ทดสอบว่า internalized จริง','Phase 1-4 endurance test','เป้า: identity ยังทำงานใน 60 นาทีสุดท้ายเหมือน 15 นาทีแรก'),
+  s('Cool-down + Weekly review 25 นาที','สรุป W5: identity % เฉลี่ย / Assist กับ partner / เป้า W6\nW6 = สัปดาห์สุดท้ายเฟส 1'),
+ ]),
+]},
+{w:6,ph:1,load:72,lbl:'20-26 มิ.ย.',focus:'เฟส 1 สรุป + Transition เฟส 2',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','เฟส 1 Review + Gap analysis',[
+  s('Block A 45 นาที — สรุป 6 สัปดาห์','วัด 5 ตัวชี้วัด:\n1. D1 body sense\n2. Identity action % เฉลี่ย\n3. Gnoht language ใช้ได้ทันทีไหม\n4. Pre-match ritual fixed ไหม\n5. Mental log สม่ำเสมอไหม','เป้า: ผ่านอย่างน้อย 4/5 ตัวชี้วัด','Phase 1-4 เฟส 1 benchmark','ผ่าน 5/5 → เฟส 2 เต็มรูปแบบ\nผ่าน 4/5 → เน้นจุดอ่อน W7 แรก\nน้อยกว่า 4 → ปรึกษาโค้ชก่อน'),
+  s('Block B 35 นาที — Targeted drill ตาม gap','drill เฉพาะจุดที่ขาดจาก review','ไม่ drill สิ่งที่ดีอยู่แล้ว'),
+ ]),
+ day('อ','Evaluation bout สุดท้ายเฟส 1',[
+  s('Full warm-up ritual 20 นาที'),
+  s('Evaluation bouting 60 นาที — 10 touch × 5 bout','เป้า: identity 65%+ / Phase ID 70%+ / Timeless 4P 70%+\nบันทึก video ทุก bout','นี่คือ baseline สำหรับวัด progress เฟส 2','Gnoht เฟส 1 final','Phase distribution ใน 5 bout = ข้อมูลวางแผนเฟส 2'),
+  s('Video review สรุป 25 นาที','เปรียบเทียบ W1 vs W6 — ชี้ให้เห็น progress จริง'),
+ ]),
+ day('พ','วางแผนเฟส 2 ร่วมกัน',[
+  s('Planning session 60 นาที','1. Opponent study plan\n2. Drill priorities W7-13\n3. Competition schedule\n4. Physical targets','นักกีฬาต้องมีส่วนร่วมในแผน — ownership สำคัญ'),
+  s('Identity refinement','ทบทวน Identity Card จาก W4\nปรับถ้าจำเป็นจากบทเรียน 6 สัปดาห์'),
+ ]),
+ day('พฤ','High intensity bouting — โหลดสูงสุดเฟส 1',[
+  s('Bouting 15 touch × 5 bout','B1-3: identity focus / B4-5: free\nโหลดสูงสุดเฟส 1','ถ้า form พังตั้งแต่ bout 3 = physical ต้องพัฒนาเฟส 2','Phase 1-3 high load','วัด: performance ลดลงจาก bout 1 ถึง 5 กี่ %?'),
+  s('Recovery 15 นาที','Shake out + น้ำ + stretch เบา'),
+ ]),
+ day('ศ','Active recovery + เตรียมใจเฟส 2',[
+  s('Light mobility 30 นาที','Foam roll + dynamic stretch ไม่มี fencing'),
+  s('Mental preparation 30 นาที','Visualization: นึกภาพตัวเองในเฟส 2\nเขียน: สิ่งที่กลัวในเฟส 2 → action plan แต่ละข้อ'),
+  s('Mental log เฟส 1 summary','เขียนสรุปเฟส 1: เริ่มมาที่ไหน ถึงไหนแล้ว รู้สึกอย่างไร'),
+ ]),
+ day('ส','Final evaluation W6 + Transition',[
+  s('Light drill 30 นาที','Identity drill ระดับกลาง — รักษา feel'),
+  s('Transition ceremony 30 นาที','1. สิ่งที่ภูมิใจที่สุดในเฟส 1\n2. สิ่งที่ยากที่สุดที่ผ่านมาได้\n3. Commitment ก่อนเข้าเฟส 2','Ceremony นี้ build psychological readiness','Gnoht language check','โค้ชถาม Phase/Period แบบสุ่ม\nนักกีฬาต้องตอบได้ภายใน 3 วินาที'),
+  s('วางแผน W7','เข้าวันจันทร์หน้าพร้อมแผน:\n- Opponent แรกที่จะ study\n- Drill อะไรก่อน\n- เป้า identity % W7'),
+ ]),
+]},
+{w:7,ph:2,load:78,lbl:'27 มิ.ย. - 3 ก.ค.',focus:'เข้าเฟส 2 — Bouting volume + Opponent study',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Opponent video study + Tactical drill',[
+  s('Block A 40 นาที — Asian opponent video study','ดู video คู่แข่ง Asian Games อย่างน้อย 2 คน\nบันทึก: Phase ที่ใช้บ่อย / Identity / Signature action / จุดอ่อน','วิเคราะห์ด้วย Gnoht Phase ไม่ใช่แค่ "เขา attack เก่ง"','Gnoht opponent analysis','"คู่แข่ง A เป็น Phase 1 Attacker NTA เก่ง\nจุดอ่อน: Phase 3 เมื่อเจอ Assist"'),
+  s('Block B 35 นาที — Counter-specific drill','ฝึก action ตอบสนอง pattern คู่แข่งที่ศึกษา','drill ที่ตอบ opponent จริง > drill ทั่วไป'),
+ ]),
+ day('อ','Bouting volume เพิ่ม — 8-10 bouts',[
+  s('Full warm-up ritual 20 นาที'),
+  s('Block A 60 นาที — 5 touch × 8-10 bout','ทดสอบ identity ในทุก bout ไม่ว่าจะเหนื่อยแค่ไหน\nบันทึก video 3 bout (ต้น กลาง ท้าย)','วัด: identity % ลดลงกี่ % จาก bout 1-3 vs 8-10','Phase 1-3 volume adaptation','body ต้องเรียนรู้ execute identity ภายใต้ fatigue'),
+  s('Debrief 15 นาที','bout ไหนที่ identity ทำงานดีที่สุด/หลุด?'),
+ ]),
+ day('พ','Pattern work — specific action drills',[
+  s('Block A 40 นาที — Drill counter ต่อ opponent pattern','จาก video วันจันทร์ เลือก 2 pattern ที่เจอบ่อย\nฝึก counter × 20 ครั้ง','drill ให้ถึงจุดที่ response อัตโนมัติ','Phase-specific counter','counter pattern เฉพาะ = decision-making เร็วขึ้น'),
+  s('Block B 30 นาที — Timeless vs Ex-in-one differentiation','แยก Phase 1 กับ Phase 2 ในสถานการณ์จริง\nโค้ช attack สลับ 2 style → นักกีฬา respond ถูก Phase','แยก Phase 1 กับ 2 เร็ว = ตัดสินใจถูกกว่า 0.3s'),
+  s('Block C 20 นาที — Assist กับ partner เพิ่ม speed','Assist + respond เร็วขึ้น / attacker ตอบ Assist จริง','Phase 3 Interceptor — ทั้งสอง role','ฝึก 2 role: Assist กับ respond ต่อ Assist'),
+ ]),
+ day('พฤ','High-volume intense bouting — 10+ bouts',[
+  s('Full warm-up ritual'),
+  s('Block A 70 นาที — 5 touch × 10+ bout','B1-5: identity focus / B6-10: open\nหยุดพักถ้าเจ็บ ไม่ฝืน','identity ต้องทำงานถึง bout 10','Phase 1-4 tournament endurance','ใน tournament อาจ bout หลายครั้ง/วัน\nเฟส 2 = เตรียม body'),
+  s('Recovery 15 นาที','น้ำ + shake out + light stretch'),
+ ]),
+ day('ศ','Strength + Conditioning เฟส 2',[
+  s('Circuit 45 นาที — 5 station × 4 round พัก 40วิ','S1: Ladder / S2: Box jump×14\nS3: Broad jump+guard / S4: Shuttle×14 / S5: Split jump×12','form > volume'),
+  s('Core + Power 30 นาที','Plank 3×60วิ / Copenhagen 3×30วิ\nJump squat 3×10 / Med ball rotational throw 3×8/ข้าง'),
+ ]),
+ day('ส','Multi-partner sparring — adaptability',[
+  s('Pre-match ritual'),
+  s('Block A 75 นาที — Sparring หลาย partner','เปลี่ยน partner ทุก 15 นาที อย่างน้อย 5 คน\nstyle ต่างกัน: aggressive/passive/southpaw\nโจทย์: adapt identity ต่อ style ต่างๆ','adaptability = หัวใจเฟส 2','Phase 1-4 adaptability','identity work กับทุก opponent = ready สำหรับ tournament'),
+  s('W7 Review 20 นาที','Opponent study / Volume bouting / ตั้งเป้า W8'),
+ ]),
+]},
+{w:8,ph:2,load:82,lbl:'4-10 ก.ค.',focus:'Pattern recognition + Counter deep work',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Opponent analysis depth + Counter plan',[
+  s('Block A 45 นาที — Deep opponent study','เจาะ 1 opponent ที่น่ากลัวที่สุด\nวิเคราะห์ทุก Phase / สร้าง "counter map" เฉพาะ opponent','การเตรียม opponent เฉพาะ > drill ทั่วไป','Gnoht — opponent Phase map','"ถ้าเขาอยู่ D1 เขามักทำอะไร? → เราควรทำอะไร?"'),
+  s('Block B 35 นาที — Counter plan drill','Partner เล่น pattern ของ opponent\nนักกีฬาฝึก counter ที่วางไว้','ยิ่ง simulate ใกล้ reality มากเท่าไหร่ ยิ่งมีประสิทธิภาพ'),
+ ]),
+ day('อ','Bouting + Counter pattern testing',[
+  s('Bouting 7 touch × 6 bout — counter focus','Partner เล่น pattern opponent\nทดสอบ counter plan จริงๆ\nบันทึก video ทุก bout','ถ้า counter ไม่ work → adjust ทันที','Phase counter testing','counter plan ที่ดีบนกระดาษ vs work จริง — test ตอบได้'),
+  s('Video + Counter plan refinement 25 นาที','counter work กี่ครั้ง / ล้มเหลวกี่ครั้ง?\nปรับตาม evidence'),
+ ]),
+ day('พ','Specific action drill + Phase 3 full sequence',[
+  s('Block A 40 นาที — Drill weak points','action ไหนที่หลุดมากที่สุด?\nDrill เฉพาะ action นั้น × 30 ครั้ง','เจาะจุดอ่อน > drill ทั่วไป'),
+  s('Block B 30 นาที — Phase 3 Interceptor full sequence','Assist + 6 sub-situations:\nAtk: Execution / Follow / Stop then Hit\nDef: Assist Timeless / Parry Forward / Stop then Timeless','Phase 3 Interceptor — 6 sub-situations','Assist Execution: strike ขณะ Assist วางเท้า\nAssist Follow: shadow withdrawal → attack\nStop then Hit: react ต่อ panic stop\nAssist Timeless: Timeless หลัง Assist withdrawal\nAssist Parry Forward: parry + close D3\nStop then Timeless: หยุดตั้งใจ → Timeless'),
+  s('Block C 20 นาที — Phase 4 Jousting drill','JouAtt: auditory trigger → 2-step → attack\nJouDef: visual trigger (foot) → mirror → P3 redirect','Phase 4 Jousting — JouAtt vs JouDef','JouAtt trigger = auditory ("Play!")\nJouDef trigger = visual (opponent front foot)'),
+ ]),
+ day('พฤ','Bouting intense + Real-time debrief',[
+  s('Bouting 15 touch × 4 bout + immediate debrief','หลังทุก bout หยุด 5 นาที debrief ทันที\n"Phase อะไรเกิดบ่อย?" "counter work ไหม?"','Real-time debrief = memory ยังสด','Phase live analysis','debrief ทันทีหลัง bout = ข้อมูลแม่นที่สุด'),
+  s('Cool-down + Weekly pattern log','Phase distribution / counter win% / weak points ที่เหลือ'),
+ ]),
+ day('ศ','Physical peak เฟส 2',[
+  s('Power circuit 45 นาที — 5 station × 4 round พัก 35วิ','S1: Ladder sprint / S2: Box jump×15\nS3: Broad jump+lunge / S4: Shuttle×15 / S5: Reactive split jump'),
+  s('Strength core 25 นาที','Weighted plank / Copenhagen 3×35วิ / Single-leg deadlift / Lateral band walk 3×15'),
+ ]),
+ day('ส','Full match simulation 15 touch',[
+  s('Pre-match ritual'),
+  s('Match simulation 15 touch × 3 match','Simulate tournament conditions ครบ\nโค้ชไม่ coach ระหว่าง bout\นบันทึก video ทุก match','ทุกอย่างต้องเหมือนจริง','Gnoht Phase distribution in match','วัด: Phase distribution ใน 15-touch match'),
+  s('Match review 30 นาที','เปรียบเทียบ match 1 vs 3\nวัด: identity %, Phase accuracy, win rate ต่อ Phase'),
+ ]),
+]},
+{w:9,ph:2,load:86,lbl:'11-17 ก.ค.',focus:'High load week — Peak เฟส 2 ครึ่งแรก',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Full tactical drill — identity + counter combined',[
+  s('Block A 50 นาที — Combined drill','Identity drill → simulate opponent → counter\nทำซ้ำ 3 รอบ ไม่หยุดระหว่างรอบ','combined drill สร้าง fluid decision ใกล้ bout จริง','Phase 1-3 combined flow','decision flow: อ่าน Phase → อ่าน opponent → execute identity'),
+  s('Block B 30 นาที — Pressure drill advanced','โค้ชเพิ่ม score board + timer: "ตามอยู่ 2 touch เหลือ 1 นาที"\nนักกีฬา execute identity ภายใต้ score pressure','เตรียมจิตใจสำหรับ high-pressure moments'),
+ ]),
+ day('อ','Bouting volume สูงสุด',[
+  s('Block A 70 นาที — 5 touch × 12 bout','สูงสุดของแผนทั้งหมด\nเปลี่ยน partner ทุก 4 bout\nหยุดพักถ้าเจ็บ ไม่ฝืน','volume สูง = ทดสอบ physical + mental ceiling','Phase endurance test','วัด: identity % ใน bout 9-12 vs bout 1-3'),
+  s('Immediate video 20 นาที','ดู bout 4 และ bout 12 เปรียบเทียบ'),
+ ]),
+ day('พ','High intensity drill — full speed',[
+  s('Block A 45 นาที — All drills full speed','ทุก drill ทำด้วย speed สูงสุด\nโค้ชสังเกตและบันทึก ไม่ interrupt','full speed = ทดสอบว่า mechanics internalized แค่ไหน'),
+  s('Block B 30 นาที — Under-fatigue drill','Identity drill × 15 ครั้งหลังจาก Block A ที่เหนื่อยแล้ว\nวัด: accuracy ลดลงแค่ไหน?','accuracy under fatigue = metric สำคัญที่สุดเฟส 2'),
+ ]),
+ day('พฤ','Tournament simulation ครบ',[
+  s('Full simulation 3-4 ชั่วโมง','check-in → warm-up → waiting → bout → between bout\nโค้ชเล่น role referee','ยิ่ง simulate ครบ ยิ่งลด anxiety วันแข่ง','Phase mental simulation','ใน waiting: visualization Phase ที่จะเกิด'),
+  s('Post-simulation debrief 30 นาที','surprise / expected / ต้องปรับก่อน tournament จริง'),
+ ]),
+ day('ศ','Physical peak + deload balance',[
+  s('Physical assessment','วัด: ความเร็ว / reaction / strength เปรียบกับ W1'),
+  s('Moderate circuit 35 นาที','ลด intensity เล็กน้อยจาก W8 — ฟื้นตัวก่อน high load'),
+ ]),
+ day('ส','Open sparring — stress test adaptability',[
+  s('Pre-match ritual'),
+  s('Block A 75 นาที — 5+ partner stress test','อย่างน้อย 5 คน style ต่างกัน: aggressive, passive, southpaw, height ต่าง, style ไม่คุ้นเคย','adaptability = จุดอ่อนสุดของนักกีฬาที่ฝึกกับ partner คนเดิม','Phase adaptability test','identity work กับทุก partner = ready สำหรับ tournament'),
+  s('W9 Mid-phase 2 assessment 20 นาที','วัด: identity %, counter win%, Phase accuracy\nถ้าผ่านเกณฑ์ → W10 / ถ้าไม่ → ปรับ plan'),
+ ]),
+]},
+{w:10,ph:2,load:88,lbl:'18-24 ก.ค.',focus:'Pre-competition sharpening',venue:'เกษตรฯ + สมาคม',comp:'รายการระหว่างประเทศ (TBD)',days:[
+ day('จ','Tactical refinement ก่อนรายการ',[
+  s('Block A 45 นาที — Drill weak points สุดท้าย','จาก log W7-9: weak point ที่ยังเหลือ?\nDrill เฉพาะจุดนั้น ไม่ drill อะไรใหม่','ก่อนแข่ง: refine ไม่ใช่ explore'),
+  s('Block B 30 นาที — Game plan confirmation','Phase priority / counter plan / identity confirmation\nเขียนลงกระดาษ พกไปดูก่อนแข่ง','game plan ชัดเจน = ลด anxiety','Gnoht game plan confirmation','Phase priority vs Phase ที่คาดว่าจะเจอ'),
+ ]),
+ day('อ','Quality bouting — ลด volume เพิ่ม quality',[
+  s('Bouting 7 touch × 5 bout — quality focus','ทุก touch ต้องมี decision ชัดเจน ไม่มีสุ่','quality decision > quantity bouts ก่อนแข่ง','Phase decision quality','เป้า: 80%+ conscious decision ต่อ touch'),
+  s('Video review 20 นาที','ชี้ best 3 decisions + poor 3 decisions'),
+ ]),
+ day('พ','Mental prep + simulation',[
+  s('Visualization 30 นาที','นึกภาพรายการ: ทุก Phase / response / worst case + recovery'),
+  s('Simulation drill 30 นาที','Simulate: waiting + bout + between bout\nฝึก pre-bout routine ที่จะทำจริง'),
+  s('Light bouting 20 นาที','5 touch × 3 bout เบา — feel good'),
+ ]),
+ day('พฤ','High pressure simulation',[
+  s('Pressure simulation 60 นาที','Scenarios: ตามอยู่ 3-0 เหลือ 2 นาที / นำ 4-3 เหลือ 30วิ / Must-win','pressure ที่ฝึกมาแล้ว ไม่ surprise วันแข่ง','Phase under pressure','Phase accuracy ลดลงแค่ไหนภายใต้ pressure?'),
+  s('Debrief 20 นาที','จัดการ pressure ได้แค่ไหน?'),
+ ]),
+ day('ศ','Taper เริ่มต้น',[
+  s('Light circuit 25 นาที','3 station × 2 round เท่านั้น'),
+  s('Mobility + Recovery 30 นาที','Full foam roll + dynamic stretch'),
+  s('Mental log ก่อนรายการ','ความรู้สึก / ความกังวล / สิ่งที่ confident'),
+ ]),
+ day('ส','Pre-competition final review',[
+  s('Light drill 20 นาที','Identity drill เบา รักษา feel'),
+  s('Game plan final review 30 นาที','"ถ้าเจอ aggressive opponent?" / "ถ้าตาม 0-3?" / "Phase ที่ confident?"','ตอบ scenario ล่วงหน้า ไม่ต้องคิดในสนาม','Gnoht — scenario prep','Phase 1 confident หรือยัง?\nPhase 3 work กับ opponent style นี้ไหม?'),
+  s('Rest + mental prep','ไม่มี fencing หลัง review'),
+ ]),
+]},
+{w:11,ph:2,load:75,lbl:'25-31 ก.ค.',focus:'แข่งขัน + Recovery + บทเรียน',venue:'ต่างประเทศ / สมาคม',comp:'รายการระหว่างประเทศ (TBD)',days:[
+ day('จ/อ','Competition days',[
+  s('ใช้ ritual ที่ฝึกมา','ทำ pre-match ritual ครบ\nทำตาม game plan Phase ที่กำหนด','ritual 10 สัปดาห์จะเป็น anchor จิตใจ','Gnoht — trust','เชื่อใน Phase ที่ฝึกมา\nเชื่อใน identity ที่สร้างมา'),
+  s('Between bouts','Hydrate + shake out\nโค้ชให้ feedback 1 จุดเท่านั้น','1 adjustment per break — ไม่มากกว่านี้'),
+ ]),
+ day('พ','Post-competition video review',[
+  s('Video analysis ครบทุก bout 60 นาที','Phase distribution / identity action % / error pattern\nmoments ที่เสียคะแนน — Phase ไหน?','ไม่ตัดสิน — แค่รวบรวมข้อมูล','Competition Gnoht analysis','Phase distribution vs ที่คาดไว้\nidentity % จริง\nError pattern → drill plan W12'),
+  s('Debrief 30 นาที','"work ดีที่สุด?" / "surprise ที่สุด?" / "บทเรียน 1 ข้อ?"'),
+ ]),
+ day('พฤ','Active recovery',[
+  s('Light mobility 30 นาที','Foam roll + stretch ไม่มี fencing'),
+  s('วาง priority W12-13','จาก video: drill อะไรก่อน? Phase ไหนต้องพัฒนามากที่สุด?'),
+ ]),
+ day('ศ','กลับมาซ้อม — light',[
+  s('Light drill 30 นาที','Identity drill เบา ไม่มี bouting\nรักษา feel ของดาบ','อย่า drill หนักทันที — ร่างกายยังฟื้นตัวอยู่'),
+ ]),
+ day('ส','W11 Evaluation',[
+  s('Evaluation 45 นาที','ผล competition vs เป้า\nPhase accuracy competition vs training'),
+  s('วาง drill priority W12-13','ระบุ 3 drill สำคัญที่สุด เรียงตาม competition data','data-driven > intuition'),
+ ]),
+]},
+{w:12,ph:2,load:84,lbl:'1-7 ส.ค.',focus:'กลับมาสร้าง momentum จาก competition',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Error-specific drill จาก competition',[
+  s('Block A 45 นาที — Drill เฉพาะ error','error ที่เกิดซ้ำมากที่สุดใน competition?\nDrill เฉพาะ action นั้น × 30 ครั้ง','Drill from error = พัฒนาเร็วที่สุด','Phase-specific error correction','error ใน competition มีค่ากว่า error ใน training'),
+  s('Block B 30 นาที — Mental reset drill','ฝึก reset routine: หลังเสียคะแนน ทำอะไร?\nP1→P2→P3 breath + reset → ready','mental reset เร็ว = ไม่ให้ 1 point นำไปสู่ 5 points'),
+ ]),
+ day('อ','Bouting กลับสู่ volume',[
+  s('Bouting 10 touch × 6 bout','identity action 65%+ (เป้าสูงขึ้น)','identity ควรดีขึ้นหลัง competition','Phase momentum after competition','นักกีฬาที่แข่งมาแล้ว Phase awareness มักดีขึ้น'),
+  s('Debrief 15 นาที','วัด: identity % วันนี้ vs ก่อน competition'),
+ ]),
+ day('พ','Pattern drill จาก competition insight',[
+  s('Block A 40 นาที — Drill pattern ที่เสียคะแนน','Phase ไหนที่เสียคะแนนบ่อยที่สุด?\nDrill counter ต่อ pattern นั้น','competition data = best drill guidance'),
+  s('Block B 30 นาที — New counter preparation','ถ้าเจอ opponent style ใหม่ → เตรียม counter ใหม่','ขยาย counter repertoire หลังทุก competition'),
+ ]),
+ day('พฤ','Bouting quality focus',[
+  s('Bouting 10 touch × 4 bout','ทุก touch จาก conscious Phase decision\นบันทึก video','quality decision 80%+ = ready สำหรับ AG','Phase decision quality W12','เป้า: 80%+ conscious decision ต่อ touch'),
+  s('Video review 20 นาที','ชี้ best 3 + worst 3 decisions'),
+ ]),
+ day('ศ','Physical กลับสู่ peak',[
+  s('Full circuit 45 นาที','5 station × 4 round พัก 35วิ กลับสู่ level W9'),
+  s('Core + Power 25 นาที','Plank / Copenhagen / Jump squat / Rotational throw'),
+ ]),
+ day('ส','Open sparring — ขยาย adaptability',[
+  s('Sparring หลาย partner 75 นาที','เพิ่ม style ที่เจอใน competition\nถ้ายังไม่เจอ southpaw → หา partner southpaw'),
+  s('W12 Review 15 นาที','progress จาก competition ถึงวันนี้'),
+ ]),
+]},
+{w:13,ph:2,load:80,lbl:'8-14 ส.ค.',focus:'Consolidate เฟส 2 + เตรียม Taper',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','เฟส 2 Final drill — สรุปทุก Phase',[
+  s('Block A 50 นาที — Full Phase drill','Phase 1 Timeless (Atk+Def) × 10\nPhase 2 Ex-in-one (Hack) × 10\nPhase 3 Interceptor (6 sub-sit.) × 10\nPhase 4 Jousting (JouAtt+JouDef) × 10\nทำ sequence ต่อเนื่อง','สรุป drill ทั้งหมดที่ฝึกมา 13 สัปดาห์','Gnoht — full Phase review','ทุก Phase ต้อง execute ได้ทันที'),
+  s('Block B 25 นาที — Weak point final polish','สิ่งที่ยังไม่ confident → drill 25 นาที'),
+ ]),
+ day('อ','Bouting quality — last high-volume',[
+  s('Bouting 10 touch × 5 bout','สัปดาห์สุดท้าย high volume\nวัด: identity action % ครั้งสุดท้ายก่อน taper','บันทึก: identity%, Phase accuracy%, Timeless 4P%','Phase 2 final baseline','ตัวเลขนี้ = baseline "ready for AG"'),
+  s('Video final review 25 นาที','เปรียบเทียบ W7 vs W13 — พัฒนาการ 7 สัปดาห์'),
+ ]),
+ day('พ','Asian Games simulation — game plan',[
+  s('Game plan session 45 นาที','สร้าง AG game plan ฉบับสมบูรณ์:\n- Phase priority list\n- Counter plan ต่อ opponent สำคัญ\n- "What if" scenarios\n- Mental protocol: เสีย 0-3 ทำอะไร?','game plan ที่เตรียมล่วงหน้า = calm ใต้ pressure','Gnoht Asian Games game plan','Phase ที่ confident = use first\nPhase ที่ exploit opponent weakness = use when leading'),
+  s('Simulation drill 30 นาที','Drill ตาม game plan จริงๆ ไม่ใช่แค่วาง'),
+ ]),
+ day('พฤ','Full match simulation — AG conditions',[
+  s('AG simulation 90 นาที','Format tournament จริง / multiple opponents\nBetween bout routine / Mental reset protocol\nโค้ชเล่น role referee ไม่ coach ระหว่าง bout','simulation สมจริงที่สุดเท่าที่ทำได้','Phase AG mental','ระหว่าง waiting: visualization Phase\nหลังเสียคะแนน: reset routine ทันที'),
+  s('Debrief 30 นาที','สิ่งที่พร้อม / สิ่งที่ยังกังวล / action plan'),
+ ]),
+ day('ศ','Taper เริ่มต้น',[
+  s('Moderate circuit 30 นาที','4 station × 3 round ลด intensity จาก W12'),
+  s('Recovery focus 25 นาที','Foam roll + stretch ทุก major group'),
+ ]),
+ day('ส','เฟส 2 Final evaluation',[
+  s('Evaluation W13 60 นาที','เป้า: identity 70%+ / Phase accuracy 75%+\nTimeless 4P 75%+ / Counter win% 60%+\nผ่าน → Taper Phase / ไม่ผ่าน → ปรึกษาโค้ช','การประเมินด้วยข้อมูล = ตัดสินใจ taper ที่ดีที่สุด','Gnoht เฟส 2 benchmark','Identity 70%+ / Phase ID 75%+\nTimeless 4P 75%+ / Counter win% 60%+'),
+  s('Transition เฟส 3 planning','Taper schedule / Mental training / AG simulation dates'),
+ ]),
+]},
+{w:14,ph:3,load:72,lbl:'15-21 ส.ค.',focus:'Taper เริ่มต้น — ลด volume รักษา quality',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Light footwork + Identity drill ลด volume',[
+  s('Warm-up ritual 20 นาที','ทำ ritual ครบ ไม่ตัดขั้นตอน'),
+  s('Block A 35 นาที — Identity drill ลด set 20%','Primary × 20 ครั้ง (ลดจาก 25) / Secondary × 10 ครั้ง\nFull quality ไม่ใช่แค่ทำให้ครบ','ลด volume ไม่ใช่ลด intensity','Phase 1-3 quality maintenance','taper ที่ดี: body รู้สึก fresh แต่ sharpness ยังอยู่'),
+  s('Block B 20 นาที — Light footwork','Footwork sequences เบา รักษา coordination'),
+  s('Mental log 15 นาที','ร่างกายรู้สึกอย่างไรกับ reduced load?'),
+ ]),
+ day('อ','Quality bouting',[
+  s('Bouting 7 touch × 4 bout','ทุก touch มาจาก conscious decision\นบันทึก video','quality decision 85%+','Phase quality over quantity','ใน taper: quality สำคัญกว่า volume'),
+  s('Video review 20 นาที','ดู 2 bout: เน้น best decisions'),
+ ]),
+ day('พ','Mental training session 1 — Visualization',[
+  s('Mental session 40 นาที','P1: Breathing + grounding 10 นาที\nP2: Visualization AG venue + warm-up 15 นาที\nP3: Visualization bout 1 + executing 15 นาที','visualization ที่ดี: vivid มีเสียง มีสัมผัส'),
+  s('Light drill 20 นาที','Identity drill × 10 ครั้ง รักษา feel'),
+ ]),
+ day('พฤ','Tournament simulation',[
+  s('Full simulation 90 นาที','Check-in + equipment → warm-up → waiting → multiple bouts\nBetween bout routine','simulation = confidence building ไม่ใช่ training','Phase AG simulation','ทุก Phase ต้อง execute ได้ใน simulation\nถ้าไม่ได้ → drill ใน W15'),
+  s('Debrief 20 นาที','confident ส่วนไหน? ยังกังวลส่วนไหน?'),
+ ]),
+ day('ศ','Active recovery',[
+  s('Foam roll + Dynamic stretch 30 นาที','Hip flexor / quad / calf / shoulder ทุก major group'),
+ ]),
+ day('ส','Confidence bouting + W14 Review',[
+  s('Pre-match ritual'),
+  s('Confidence bouting 5 touch × 3 bout','เล่นกับ partner ที่ confident\nโจทย์: execute identity ให้ clean','confidence bouting ยังต้องใช้ identity ครบ','Phase confidence check','วัด feeling ไม่ใช่ score'),
+  s('W14 Review 15 นาที','body fresh ขึ้นจาก taper ไหม?'),
+ ]),
+]},
+{w:15,ph:3,load:62,lbl:'22-28 ส.ค.',focus:'Mental readiness + Final refinement',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Identity drill + Visualization combined',[
+  s('Block A 30 นาที — Identity drill','Primary 70% / Secondary 30%\nลด set 30% จาก W13'),
+  s('Block B 20 นาที — Post-drill visualization','Visualization ทันทีหลัง drill\นึกภาพ execute identity ใน AG','physical drill + mental visualization = anchor ที่แน่น'),
+ ]),
+ day('อ','Quality bouting ลด volume',[
+  s('Bouting 7 touch × 3 bout','ทุก touch conscious decision 100%','3 bouts quality สูง > 6 bouts สุ่ม','Phase final quality check','เป้า: quality decision 90%'),
+  s('Mental reset drill','หลังจบ bout เสีย — reset ภายใน 30 วินาที'),
+ ]),
+ day('พ','Mental training session 2 + Game plan',[
+  s('Mental session 45 นาที','P1: Pre-competition anxiety management 15 นาที\nbox breathing (4-4-4-4) / grounding 5-4-3-2-1\nP2: Worst-case + recovery visualization 15 นาที\nP3: Optimal performance visualization 15 นาที','worst-case visualization ลด anxiety เพราะเตรียมพร้อม'),
+  s('Game plan review 30 นาที','Phase priority / counter / "what if"\nปรับถ้าจำเป็น','game plan ที่ review หลายครั้ง = confidence ใต้ pressure','Gnoht AG strategy final','Phase ที่ confident → use when tied\nPhase ที่ exploit weakness → use when leading'),
+ ]),
+ day('พฤ','Full tournament simulation — ครบรูปแบบ',[
+  s('AG Simulation 2 ชั่วโมง','Simulate AG สมจริงที่สุด:\n- Adjust timezone ถ้าเป็นไปได้\n- Venue conditions\n- Multiple bouts format\n- All pre/between-bout routines','simulation ที่ครบที่สุดใน training plan','Phase simulation final','ทุก Phase ต้องเกิดและ execute ได้ใน simulation'),
+  s('Debrief 30 นาที','ready 100% ส่วนไหน / ยังกังวล 1-2 ข้อ + action plan'),
+ ]),
+ day('ศ','Recovery + Mobility',[
+  s('Full recovery 45 นาที','Foam roll + dynamic + static stretch\nIce bath หรือ cold shower ถ้าทำได้'),
+  s('ไม่มี fencing วันนี้','recovery เท่านั้น'),
+ ]),
+ day('ส','Confidence bouting + W15 Check',[
+  s('Confidence bouting 5 touch × 2-3 bout','2-3 bouts เท่านั้น ไม่เพิ่ม even ถ้า feel good'),
+  s('W15 Review + Mental state check','ร่างกาย fresh ขึ้นไหม?\nจิตใจ anxiety manageable ไหม?\nถ้า anxiety สูง → เพิ่ม mental training W16'),
+ ]),
+]},
+{w:16,ph:3,load:52,lbl:'29 ส.ค. - 4 ก.ย.',focus:'Simulate + Mental peak — ลด physical อย่างชัดเจน',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Strategy drill — เฉพาะ AG game plan',[
+  s('Drill 30 นาที — AG actions only','Drill เฉพาะ action ที่อยู่ใน game plan\nไม่มี drill ใหม่ทั้งสิ้น','ยิ่งใกล้แข่ง ยิ่งต้องลด ไม่เพิ่ม','Phase AG drill','Drill เฉพาะ Phase priority ใน game plan'),
+  s('Mental review 20 นาที','อ่าน game plan ทบทวน จำได้ทุกข้อไหม?'),
+ ]),
+ day('อ','AG Simulation สมจริงที่สุด',[
+  s('Full AG Simulation 2.5 ชั่วโมง','Simulate ทุกรายละเอียด AG:\n- Wake up ตาม AG schedule\n- Breakfast timing / Check-in + equipment\n- Official warm-up / Multiple bouts','simulation detail สูงสุด = ไม่มี surprise วันจริง','Phase full AG simulation','execute game plan ใน simulation เหมือนวันจริง 100%'),
+  s('Debrief 20 นาที','routine แล้วส่วนไหน / ยังต้องปรับส่วนไหน?'),
+ ]),
+ day('พ','Mental peak session + Recovery',[
+  s('Mental session 45 นาที','Optimal performance visualization เต็มรูปแบบ:\นึกภาพ AG วันแข่ง ตั้งแต่ตื่น ถึงคว้าเหรียญ\nทุก Phase ที่เกิด ทุก decision / ทุกอารมณ์และวิธีจัดการ','visualization ≤ 3 วันก่อนแข่ง = powerful มาก'),
+  s('Light stretch + foam roll 20 นาที','Recovery เบา'),
+ ]),
+ day('พฤ','Quality bouting — ไม่ใช่ volume',[
+  s('Bouting 5 touch × 2-3 bout เท่านั้น','quality decision 100%\nBout ต้องรู้สึก controlled ไม่ใช่ fought','controlled bout = ready สำหรับ AG'),
+  s('Immediate review 10 นาที','ดู video 1 bout เน้น execution quality'),
+ ]),
+ day('ศ','Rest day เต็ม',[
+  s('ไม่มีกิจกรรม fencing','พักร่างกายและจิตใจ 100%','rest day ใน taper สำคัญเท่ากับ training day'),
+ ]),
+ day('ส','Light practice + Mental prep',[
+  s('Light drill 20-25 นาที','Identity drill × 8-10 ครั้ง เท่านั้น','ถ้า feel good → หยุด อย่าเพิ่ม'),
+  s('Mental log + W16 Check 35 นาที','เขียน: ความรู้สึก / ความพร้อม / commitment\nร่างกาย fresh 1-10 / จิตใจ confident 1-10\nถ้า physical <7 หรือ mental <6 → แจ้งโค้ชปรับ W17'),
+ ]),
+]},
+{w:17,ph:3,load:42,lbl:'5-11 ก.ย.',focus:'Pre-peak — ร่างกายและจิตใจต้องพร้อม 100%',venue:'เกษตรฯ + สมาคม',comp:null,days:[
+ day('จ','Light drill 10-15 นาที + Visualization',[
+  s('Identity drill × 8 ครั้ง','รักษา feel ของดาบ Full concentration ไม่ intensive','10-15 นาที เท่านั้น'),
+  s('Mental visualization 20 นาที','นึกภาพ AG: bout 1 กับ opponent แรก\nวิธี warmup / วิธีเริ่ม bout / Phase แรกที่จะใช้'),
+ ]),
+ day('อ','Short quality bouting',[
+  s('Bouting 5 touch × 2 bout เท่านั้น','2 bout เท่านั้น ไม่ว่า feeling จะดีแค่ไหน\nFocus: feel confident, feel controlled','ถ้า "คัน" อยากทำเพิ่ม = สัญญาณดี ร่างกายพร้อมแล้ว'),
+  s('ไม่มีอะไรเพิ่มหลัง 2 bout','พัก'),
+ ]),
+ day('พ','Full mental session — Final prep',[
+  s('Mental session 50 นาที','P1 10 นาที: Review ทุก Phase Gnoht จำได้ทั้งหมดไหม?\nP2 15 นาที: Visualization AG ตั้งแต่ต้นจนจบ\nP3 15 นาที: "Letter to myself" เขียนถึงตัวเองวันแข่ง\nP4 10 นาที: Breathing + grounding final','Letter to myself = mental anchor วันแข่ง','Gnoht final mental check','จำ Phase/Period/sub-situation ทุกข้อได้ไหม?\nถ้าได้ = framework internalized สมบูรณ์'),
+ ]),
+ day('พฤ','Simulate AG warm-up routine',[
+  s('ซ้อม warm-up ที่จะใช้วัน AG 30-35 นาที','ทำ warm-up routine ที่กำหนดไว้สำหรับ AG\nทำเหมือนวันจริง ไม่เพิ่ม ไม่ลด','warm-up อัตโนมัติ = ลด cognitive load วันแข่ง'),
+  s('ไม่มี fencing หลัง warm-up','warm-up คือทุกอย่างของวันนี้'),
+ ]),
+ day('ศ','Rest day เต็ม',[
+  s('พักสมบูรณ์','ไม่มีกิจกรรม\nถ้า body restless — เดินเบา 20 นาที เท่านั้น','rest ที่ดีคือ rest ที่ไม่รู้สึกผิดในการพัก'),
+ ]),
+ day('ส','Very light practice + Final check',[
+  s('Light drill 15 นาที เท่านั้น','Identity drill × 5-6 ครั้ง\nถ้า "คัน" มากอยากซ้อมต่อ → STOP','ความรู้สึก "คัน" ก่อนแข่ง = สัญญาณดีที่สุด'),
+  s('Final check + pack 30 นาที','ตรวจอุปกรณ์: mask, jacket, glove, blade, wire, lame, shoes\nอ่าน letter to myself\npack วันก่อนเดินทาง ไม่ใช่วันเดินทาง'),
+  s('Mental log สุดท้าย','เขียน: "18 สัปดาห์มาถึงตรงนี้ ฉันพร้อม เพราะ..."'),
+ ]),
+]},
+{w:18,ph:3,load:28,lbl:'12-19 ก.ย.',focus:'Asian Games นาโกย่า — PEAK',venue:'นาโกย่า ประเทศญี่ปุ่น',comp:'Asian Games นาโกย่า 19 ก.ย. 2026',days:[
+ day('ศ 12','เดินทางถึงนาโกย่า',[
+  s('เดินทาง + check-in','Acclimatize: ปรับเวลา Japan / กิน+นอนตาม AG schedule\nLight stretch หลังเดินทาง','นอนตรงเวลาญี่ปุ่นทันที'),
+  s('ดู venue ถ้าเป็นไปได้','Visual familiarization ลด anxiety'),
+ ]),
+ day('ส 13','Official training + Acclimatize',[
+  s('Official training','ทำความคุ้นเคย piste / lighting / scoring machine\nDrill เบาบน piste จริง / ฝึก warm-up routine บน piste','familiarization สำคัญกว่า training วันนี้','Phase AG venue','นึกภาพ Phase 1 ใน piste นี้ — ระยะ/lighting เป็นยังไง?'),
+  s('Rest + acclimatize','พัก ไม่ซ้อมเพิ่ม'),
+ ]),
+ day('อา 14','Official practice',[
+  s('Practice อย่างเป็นทางการ','ใช้ game plan จริงบน piste จริง\nBouting เบากับ teammate ถ้าทำได้\nปรับ timing ถ้าจำเป็น','ปรับ timing ตาม piste ได้ ไม่ใช่ trial'),
+  s('Mental session หลัง practice','Visualization AG bout 1 บน piste จริง'),
+ ]),
+ day('จ 15','Rest + Light warm-up',[
+  s('Rest เกือบเต็มวัน','เดินเล่น / Light stretch 20 นาที / ไม่มี fencing'),
+  s('Mental log','อ่าน letter to myself\nเขียน: "พรุ่งนี้ฉันจะ..."'),
+ ]),
+ day('อ 16','เตรียมตัว + Equipment check',[
+  s('Equipment check ทั้งหมด','mask / jacket / glove / blade / lame / wire / shoes ครบ\nเตรียม backup ทุกชิ้นสำคัญ','ถ้า equipment เสียวันแข่ง จิตใจต้องไม่เสีย'),
+  s('Light drill 15-20 นาที','Identity drill × 5 ครั้ง เท่านั้น'),
+  s('Mental preparation สุดท้าย','อ่าน game plan ครั้งสุดท้าย\nVisualization: bout 1 ตั้งแต่ต้นจนจบ','ไม่ study opponent ใหม่ — เชื่อ preparation ที่ทำมา'),
+ ]),
+ day('พ 17','Pre-competition routine',[
+  s('Pre-competition ritual ครบ','Ritual เดียวกับที่ทำมา 18 สัปดาห์\nไม่เพิ่ม ไม่เปลี่ยน','ritual ที่ fixed = anchor แข็งแกร่งที่สุด'),
+  s('พัก + mental calm','ทำกิจกรรม relaxing ไม่คิดถึง fencing มากเกินไป'),
+ ]),
+ day('ศ 19','COMPETITION DAY',[
+  s('Asian Games Foil — นาโกย่า 2026','ทุกอย่างที่ทำมา 18 สัปดาห์มาถึงตรงนี้\nทำ ritual / ทำตาม game plan / เชื่อใน Phase ที่ฝึกมา','เชื่อใน identity ที่สร้างมา trust the process','Gnoht — trust the framework','เชื่อใน Phase ที่ฝึกมา\nเชื่อใน identity ที่สร้างมา\nเชื่อในทุก Period ของ Timeless\nทำตาม game plan'),
+ ]),
+]},
+]; /* === END WEEK DATA === */
+
+function daysLeft(){var d=Math.ceil((new Date('2026-09-19')-new Date())/(864e5));return d>0?d+' วัน':'วันแข่ง!';}
+function curPhase(){var w=Math.ceil((new Date()-new Date('2026-05-16'))/(6048e5));return w<=6?'เฟส 1':w<=13?'เฟส 2':'เฟส 3';}
+var selW=0,selD=0,myChart=null;
+function updateMetrics(wi){
+  var wk=W[wi];
+  document.getElementById('m0').textContent=daysLeft();
+  document.getElementById('m1').textContent=curPhase();
+  document.getElementById('m2').textContent='สัปดาห์ '+wk.w;
+  document.getElementById('m3').textContent=wk.load+'%';
+  document.getElementById('cd').textContent=daysLeft()+' ถึง Asian Games';
+}
+function renderWeek(wi,di){
+  var wk=W[wi];
+  var phN=['','เฟส 1 Rebuild','เฟส 2 Build & Sharpen','เฟส 3 Peak & Taper'][wk.ph];
+  var phBg=[,'#E1F5EE','#EEEDFE','#FAEEDA'][wk.ph];
+  var phFg=[,'#085041','#3C3489','#633806'][wk.ph];
+  document.getElementById('wk-header').innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">'+
+    '<div><div class="wk-title">สัปดาห์ '+wk.w+' — '+wk.lbl+'</div>'+
+    '<div class="wk-sub">'+wk.focus+' · '+wk.venue+'</div></div>'+
+    '<div class="wk-tags">'+
+    '<span class="badge" style="background:'+phBg+';color:'+phFg+'">'+phN+'</span>'+
+    '<span class="badge" style="background:var(--bg2);color:var(--text2)">โหลด '+wk.load+'%</span>'+
+    (wk.comp?'<span class="comp-badge">&#127942; '+wk.comp+'</span>':'')+
+    '</div></div>';
+  var tabs=document.getElementById('day-tabs');
+  tabs.innerHTML='';
+  wk.days.forEach(function(dy,i){
+    var btn=document.createElement('button');
+    btn.className='day-tab'+(i===di?' on':'');
+    btn.textContent=dy.d;
+    (function(idx){btn.onclick=function(){selD=idx;renderWeek(wi,idx);};})(i);
+    tabs.appendChild(btn);
+  });
+  var dy=wk.days[di];
+  document.getElementById('day-theme').textContent=dy.theme;
+  document.getElementById('day-content').innerHTML=dy.sessions.map(function(ss){
+    var gb=ss.g?'<div class="gbox"><div class="ghd">&#128218; <span class="gchip">'+ss.g.p+'</span></div>'+ss.g.b.replace(/\n/g,'<br>')+'</div>':'';
+    var tip=ss.tip?'<div class="tip">&#128161; '+ss.tip+'</div>':'';
+    return '<div class="scard"><div class="stitle">'+ss.t+'</div><div class="sbody">'+ss.b.replace(/\n/g,'<br>')+'</div>'+gb+tip+'</div>';
+  }).join('');
+}
+function initChart(){
+  var bg=W.map(function(w){return w.comp?'#E24B4Acc':{'1':'#1D9E75cc','2':'#7F77DDcc','3':'#BA7517cc'}[w.ph];});
+  var bd=W.map(function(w){return w.comp?'#E24B4A':{'1':'#1D9E75','2':'#7F77DD','3':'#BA7517'}[w.ph];});
+  myChart=new Chart(document.getElementById('mainChart'),{
+    type:'bar',
+    data:{
+      labels:W.map(function(w){return'W'+w.w;}),
+      datasets:[{label:'โหลด',data:W.map(function(w){return w.load;}),
+        backgroundColor:bg,borderColor:bd,
+        borderWidth:W.map(function(w){return w.comp?2:0.5;}),
+        borderRadius:4,
+        hoverBackgroundColor:W.map(function(w){return w.comp?'#E24B4A':{'1':'#1D9E75','2':'#7F77DD','3':'#BA7517'}[w.ph];})}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            title:function(i){var x=i[0].dataIndex;return'สัปดาห์ '+W[x].w+' — '+W[x].lbl;},
+            label:function(i){var w=W[i.dataIndex];return[' โหลด: '+w.load+'%',' '+w.focus];}
+          },
+          backgroundColor:'#2C2C2A',titleColor:'#F1EFE8',bodyColor:'#D3D1C7',padding:10,cornerRadius:8
+        }
+      },
+      scales:{
+        x:{grid:{color:'rgba(128,128,128,0.07)'},ticks:{font:{size:10},color:'#888780',autoSkip:false,maxRotation:0}},
+        y:{min:0,max:100,grid:{color:'rgba(128,128,128,0.07)'},ticks:{font:{size:10},color:'#888780',callback:function(v){return v+'%';}}}
+      },
+      onClick:function(evt){
+        var pts=myChart.getElementsAtEventForMode(evt,'nearest',{intersect:true},false);
+        if(!pts.length)return;
+        var idx=pts[0].index;
+        selW=idx;selD=0;
+        myChart.data.datasets[0].borderWidth=W.map(function(w,i){return i===idx?2.5:(w.comp?2:0.5);});
+        myChart.update();
+        updateMetrics(idx);
+        renderWeek(idx,0);
+        document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'});
+      }
+    }
+  });
+}
+function toggleGuide(){
+  var p=document.getElementById('gp');
+  var a=document.getElementById('ga');
+  p.classList.toggle('open');
+  a.textContent=p.classList.contains('open')?'&#9650;':'&#9660;';
+}
+function boot(){initChart();updateMetrics(0);renderWeek(0,0);}
+boot();
+</script>
+</body>
+</html>
